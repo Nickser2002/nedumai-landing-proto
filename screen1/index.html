@@ -26,7 +26,6 @@
     <header class="site-header" id="site-header">
       <div class="container header-inner">
         <a href="#top" class="brand" aria-label="Недумай — в начало страницы">
-          <span class="brand-mark" aria-hidden="true"></span>
           <span class="brand-name">Недумай</span>
         </a>
 
@@ -64,18 +63,33 @@
             </p>
 
             <div class="hero-cta-group">
-              <a
-                href="https://max.ru/id4345235794_1_bot?startapp=start"
-                target="_blank"
-                rel="noopener"
-                class="ui-btn ui-btn--primary ui-btn--lg hero-cta"
-              >
-                <span>Попробовать бесплатно*</span>
-                <span class="cta-platform-badge">в MAX</span>
-              </a>
+              <div class="hero-buttons">
+                <a
+                  href="https://max.ru/id4345235794_1_bot?startapp=start"
+                  target="_blank"
+                  rel="noopener"
+                  class="ui-btn ui-btn--primary ui-btn--lg hero-cta"
+                  aria-label="Попробовать бесплатно в MAX"
+                >
+                  <span>Попробовать бесплатно</span>
+                  <span class="hero-cta__logo" aria-hidden="true">
+                    <img src="./assets/icons/logo-max.svg" width="24" height="24" alt="" />
+                  </span>
+                </a>
+                <a
+                  href="#"
+                  class="ui-btn ui-btn--primary ui-btn--lg hero-cta"
+                  aria-label="Попробовать бесплатно в Telegram"
+                >
+                  <span>Попробовать бесплатно</span>
+                  <span class="hero-cta__logo" aria-hidden="true">
+                    <img src="./assets/icons/logo-telegram.svg" width="24" height="24" alt="" />
+                  </span>
+                </a>
+              </div>
 
               <p class="hero-footnote">
-                * Проект существует на средства основателя и добровольную поддержку участников.
+                Проект существует на средства основателя и добровольную поддержку участников.
                 Платных продуктов и услуг нет.
               </p>
             </div>
