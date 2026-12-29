@@ -2228,3 +2228,355 @@ main {
   .hero .proof-pill-glass { padding: 8px 16px 8px 8px; gap: 8px; border-radius: 32px; }
   .hero .proof-pill-glass__texts { flex-direction: column; align-items: flex-start; gap: 0; }
 }
+
+/* Сетка первого экрана: 12 колонок, поле 48 / 24, гаттер 24, контейнер не шире 1440 */
+:root {
+  --grid-columns: 12;
+  --grid-gutter: 24px;
+  --grid-margin: 48px;
+  --grid-max: 1440px;
+  --grid-content: 1344px;
+}
+.container {
+  max-width: var(--grid-max);
+  padding-left: var(--grid-margin);
+  padding-right: var(--grid-margin);
+}
+.review-avatar--initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #e4ebe4;
+  color: #303a35;
+  font-size: var(--font-small);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.cta-banner__note {
+  margin: 0;
+  max-width: 640px;
+  font-size: var(--font-small);
+  line-height: 20px;
+  color: rgba(255, 255, 255, 0.78);
+  text-align: center;
+}
+@media (min-width: 821px) {
+  .faq-inner {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    align-items: start;
+  }
+  .faq-title {
+    grid-column: 1 / span 4;
+    margin-bottom: 0;
+  }
+  .faq-list {
+    grid-column: 5 / -1;
+    max-width: none;
+    width: 100%;
+  }
+}
+@media (max-width: 820px) {
+  :root { --grid-margin: 24px; }
+  .container {
+    padding-left: var(--grid-margin);
+    padding-right: var(--grid-margin);
+  }
+}
+.grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+}
+.grid-overlay__inner {
+  width: min(100%, var(--grid-max));
+  height: 100%;
+  padding-left: var(--grid-margin);
+  padding-right: var(--grid-margin);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+}
+.grid-overlay__inner span {
+  background: rgba(214, 64, 64, 0.10);
+}
+
+
+/* Выравнивание всех блоков по сетке первого экрана */
+@media (min-width: 821px) {
+  .hero-grid,
+  .fit-content,
+  .how-inner,
+  .coach-grid,
+  .reviews-head,
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+  }
+
+  /* 1. Первый экран */
+  .hero-grid {
+    row-gap: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .hero-copy {
+    display: grid;
+    grid-column: 1 / span 5;
+    grid-row: 1;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    align-items: start;
+  }
+  .hero-copy > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+  }
+  .hero-copy > .hero-lead,
+  .hero-copy > .hero-proof {
+    grid-column: 1 / span 4;
+  }
+  .hero-copy > .hero-cta-group {
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: start;
+    justify-items: stretch;
+  }
+  .hero-buttons,
+  .hero-footnote {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+  }
+  .hero-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .hero-cta {
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .hero-footnote {
+    grid-column: 1 / span 4;
+  }
+  .hero-visual {
+    grid-column: 7 / span 6;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .hero-monk {
+    max-width: 100%;
+  }
+
+  /* 2. Монах слева, карточки справа */
+  .fit-monk-wrap {
+    left: calc(max(0px, (100% - var(--grid-max)) / 2) + var(--grid-margin));
+    width: calc((min(100%, var(--grid-max)) - 2 * var(--grid-margin) - 11 * var(--grid-gutter)) * 5 / 12 + 4 * var(--grid-gutter));
+  }
+  .fit-grid-wrap {
+    grid-column: 6 / span 7;
+  }
+  .fit-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+  }
+  .fit-card--01 { grid-column: 1 / span 3; }
+  .fit-card--02 { grid-column: 4 / span 4; }
+  .fit-card--03,
+  .fit-card--05 { grid-column: 1 / span 4; }
+  .fit-card--04,
+  .fit-card--06 { grid-column: 5 / span 3; }
+
+  /* 3. Практика */
+  .how-inner > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .how-inner .habit-glass-pill {
+    display: flex;
+    grid-column: 1 / span 5;
+    width: 100%;
+  }
+  .habit-glass-pill__text { width: 100%; }
+  .steps-grid {
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    row-gap: 24px;
+  }
+  .steps-grid > .step-item { grid-column: span 3; }
+
+  #how .how-inner .cta-banner {
+    grid-column: 3 / span 8;
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    row-gap: 24px;
+    padding-left: 0;
+    padding-right: 0;
+    align-items: stretch;
+  }
+  #how .cta-banner__copy,
+  #how .cta-banner__btns,
+  #how .cta-banner__note {
+    grid-column: 2 / span 6;
+    width: 100%;
+    max-width: none;
+  }
+  #how .cta-banner__btns,
+  .final-banner__btns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--grid-gutter);
+  }
+
+  /* 4. Алексей */
+  .coach-grid { row-gap: 32px; }
+  .coach-photo-wrap { grid-column: 1 / span 4; }
+  .coach-copy { grid-column: 5 / span 5; }
+  .coach-phone-stage { grid-column: 10 / span 3; }
+  .coach-phone-stage .phone-mockup--coach {
+    width: 100%;
+    max-width: none;
+  }
+
+  /* 5. Отзывы */
+  .reviews-head { row-gap: 0; }
+  #reviews .reviews-head .section-title { grid-column: 1 / span 6; }
+  .reviews-head .slider-controls {
+    grid-column: 11 / span 2;
+    justify-content: flex-end;
+  }
+  .reviews-track { gap: var(--grid-gutter); }
+  .review-card {
+    flex: 0 0 calc((100% - 2 * var(--grid-gutter)) / 3);
+    width: calc((100% - 2 * var(--grid-gutter)) / 3);
+    max-width: none;
+  }
+
+  /* 7. Финальный баннер */
+  .final-banner {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    row-gap: 24px;
+    padding-left: 0;
+    padding-right: 0;
+    align-items: stretch;
+  }
+  .final-banner__title,
+  .final-banner__btns {
+    grid-column: 4 / span 6;
+    width: 100%;
+    max-width: none;
+  }
+
+  /* 8. Подвал */
+  .footer-grid { row-gap: 32px; }
+  .footer-brand {
+    grid-column: 1 / span 4;
+    max-width: none;
+  }
+  .footer-desc { width: 100%; }
+  .footer-col { grid-column: 10 / span 3; }
+}
+
+/* Блок 3: подложки мокапов стоят на колонках.
+   Сами мокапы центрированы внутри подложек с равными полями,
+   чтобы подложка оставалась видна со всех четырёх сторон. */
+
+@media (min-width: 1121px) and (max-width: 1439px) {
+  .hero-copy {
+    grid-column: 1 / span 6;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .hero-copy > .hero-lead,
+  .hero-copy > .hero-proof,
+  .hero-footnote {
+    grid-column: 1 / span 5;
+  }
+}
+
+@media (min-width: 821px) and (max-width: 1120px) {
+  .hero-copy {
+    grid-column: 1 / span 7;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .hero-visual { grid-column: 8 / span 5; }
+  .hero-copy > .hero-lead,
+  .hero-copy > .hero-proof,
+  .hero-footnote { grid-column: 1 / span 6; }
+  .hero-buttons { grid-template-columns: minmax(0, 1fr); }
+
+  .steps-grid > .step-item { grid-column: span 6; }
+
+  .coach-photo-wrap { grid-column: 1 / span 4; }
+  .coach-copy { grid-column: 5 / span 8; }
+  .coach-phone-stage {
+    grid-column: 5 / span 3;
+  }
+
+  .how-inner .habit-glass-pill { grid-column: 1 / span 6; }
+  #reviews .reviews-head .section-title { grid-column: 1 / span 10; }
+}
+
+@media (max-width: 820px) {
+  .review-card {
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: none;
+  }
+}
+@media (min-width: 601px) and (max-width: 820px) {
+  .review-card {
+    flex-basis: calc((100% - 24px) / 2);
+    width: calc((100% - 24px) / 2);
+  }
+}
+
+@media (min-width: 821px) {
+  #how .cta-banner__copy,
+  #how .cta-banner__note {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(100% - 2 * (100% - 7 * var(--grid-gutter)) / 8);
+    text-wrap: balance;
+  }
+
+  .final-banner__btns {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(100% - 2 * ((100% - 11 * var(--grid-gutter)) * 4 / 12 + 3 * var(--grid-gutter)));
+  }
+}
+
+/* Аватар отзыва: picture участвует во flex-контейнере как единый элемент. */
+.review-author > picture {
+  display: flex;
+  flex: 0 0 48px;
+}
+
+/* Заголовок первого экрана: колонки 1–7, чтобы держать две строки */
+@media (min-width: 821px) {
+  .hero-title {
+    position: relative;
+    z-index: 2;
+    width: calc((min(100vw, 1440px) - 96px - 264px) / 12 * 7 + 144px);
+    max-width: none;
+    text-wrap: wrap;
+  }
+}
+@media (min-width: 821px) and (max-width: 1399px) {
+  .hero-title { width: calc((min(100vw, 1440px) - 96px - 264px) / 12 * 8 + 168px); }
+}

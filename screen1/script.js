@@ -302,3 +302,15 @@
     if (e.key === 'Escape') closeModal();
   });
 })();
+
+(function () {
+  if (new URLSearchParams(location.search).get('grid') !== '1') return;
+  const overlay = document.createElement('div');
+  overlay.className = 'grid-overlay';
+  overlay.setAttribute('aria-hidden', 'true');
+  const inner = document.createElement('div');
+  inner.className = 'grid-overlay__inner';
+  for (let i = 0; i < 12; i++) inner.appendChild(document.createElement('span'));
+  overlay.appendChild(inner);
+  document.body.appendChild(overlay);
+})();
