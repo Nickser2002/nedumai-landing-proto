@@ -77,9 +77,20 @@
         var hiding = false;
         // Первый кадр должен показать прелоадер, даже если всё уже в кеше.
         var firstFrame = new Promise(function (resolve) {
-          requestAnimationFrame(function () {
-            requestAnimationFrame(resolve);
-          });
+          if (window.PerformanceObserver && PerformanceObserver.supportedEntryTypes &&
+              PerformanceObserver.supportedEntryTypes.indexOf('paint') !== -1) {
+            var observer = new PerformanceObserver(function (list) {
+              if (list.getEntries().length) {
+                observer.disconnect();
+                resolve();
+              }
+            });
+            observer.observe({ type: 'paint', buffered: true });
+          } else {
+            requestAnimationFrame(function () {
+              requestAnimationFrame(resolve);
+            });
+          }
         });
         var limit = Math.max(0, 2500 - performance.now());
         var timer = setTimeout(hide, limit);
