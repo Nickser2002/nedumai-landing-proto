@@ -1622,11 +1622,6 @@ main {
   background: #fcfcfa;
   border-radius: 20px;
   box-shadow: 0 2px 12px -4px rgba(48, 58, 53, 0.05);
-  transition: background-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.faq-item:hover {
-  box-shadow: var(--shadow-card);
 }
 
 .faq-trigger {
@@ -1642,14 +1637,13 @@ main {
   transition: background-color 0.2s ease;
 }
 
-.faq-trigger:hover {
-  background: rgba(228, 235, 228, 0.35);
-}
-
 .faq-trigger:focus-visible {
   outline: none;
-  background: #e4ebe4;
   box-shadow: none;
+}
+
+.faq-trigger:focus-visible .faq-plus {
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-primary);
 }
 
 .faq-question {
@@ -1680,6 +1674,7 @@ main {
   border-radius: 2px;
   background: var(--color-ink);
   transform: translate(-50%, -50%);
+  transition: background-color 0.2s ease, transform 0.25s var(--ease-out);
 }
 
 .faq-plus::after {
@@ -1694,6 +1689,26 @@ main {
 .faq-item.is-open .faq-plus::before,
 .faq-item.is-open .faq-plus::after {
   background: #ffffff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .faq-trigger:hover .faq-plus {
+    background: var(--color-primary);
+  }
+  .faq-trigger:hover .faq-plus::before,
+  .faq-trigger:hover .faq-plus::after {
+    background: var(--color-on-primary);
+  }
+}
+
+@media (hover: none) {
+  .faq-item:not(.is-open) .faq-plus {
+    background: #edf1ec;
+  }
+  .faq-item:not(.is-open) .faq-plus::before,
+  .faq-item:not(.is-open) .faq-plus::after {
+    background: var(--color-ink);
+  }
 }
 
 .faq-panel {
@@ -2635,5 +2650,74 @@ main {
   }
   .habit-glass-pill__text br {
     display: none;
+  }
+}
+
+/* Карусель отзывов на всю ширину экрана */
+#reviews .reviews-viewport {
+  --reviews-offset: calc(max(0px, (100vw - var(--grid-max)) / 2) + var(--grid-margin));
+  width: auto;
+  margin-inline: calc(var(--reviews-offset) * -1);
+  padding-inline: var(--reviews-offset);
+  scroll-padding-inline: var(--reviews-offset);
+  overflow-x: auto;
+}
+#reviews .reviews-track {
+  width: 100%;
+}
+#reviews .reviews-track::after {
+  content: "";
+  flex: 0 0 var(--reviews-offset);
+  margin-left: calc(var(--grid-gutter) * -1);
+}
+@media (min-width: 821px) {
+  #reviews .review-card {
+    --reviews-card: calc((min(100vw, var(--grid-max)) - 2 * var(--grid-margin) - 2 * var(--grid-gutter)) / 3 - var(--grid-gutter));
+    flex: 0 0 var(--reviews-card);
+    width: var(--reviews-card);
+    max-width: none;
+  }
+}
+@media (max-width: 820px) {
+  #reviews .review-card {
+    --reviews-card: calc(100vw - 2 * var(--grid-margin) - 2 * var(--grid-gutter));
+    flex: 0 0 var(--reviews-card);
+    width: var(--reviews-card);
+    max-width: none;
+  }
+}
+
+/* Подвал: авторство в левой колонке, на мобильном последним */
+@media (min-width: 821px) {
+  .footer-grid .footer-brand {
+    align-self: stretch;
+  }
+  .footer-brand .footer-copy {
+    margin-top: auto;
+    padding-top: 16px;
+  }
+}
+@media (max-width: 820px) {
+  .footer-grid {
+    gap: 0;
+  }
+  .footer-grid .footer-brand {
+    display: contents;
+  }
+  .footer-grid .footer-brand .brand {
+    margin-bottom: 16px;
+  }
+  .footer-grid .footer-brand .footer-desc {
+    margin-bottom: 32px;
+  }
+  .footer-grid .footer-brand .footer-copy {
+    order: 1;
+    margin-top: 32px;
+  }
+}
+
+@media (min-width: 821px) {
+  .footer-links li:last-child {
+    display: flex;
   }
 }
