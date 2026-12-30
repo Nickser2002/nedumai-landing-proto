@@ -80,20 +80,6 @@
     }
   });
 
-  // Живой фон первого экрана: ?bg=1 меш-градиент, ?bg=2 лучи света, ?bg=3 круги на воде. По умолчанию 3.
-  const heroBg = document.getElementById('hero-bg');
-  if (heroBg) {
-    const requested = new URLSearchParams(window.location.search).get('bg');
-    const variant = ['1', '2', '3'].includes(requested) ? requested : '3';
-    const layers = {
-      '1': '<span class="bg-blob bg-blob--a"></span><span class="bg-blob bg-blob--b"></span><span class="bg-blob bg-blob--c"></span><span class="bg-grain"></span>',
-      '2': '<span class="bg-rays"></span><span class="bg-rays bg-rays--soft"></span>',
-      '3': '<span class="bg-rings"></span><span class="bg-rings bg-rings--b"></span>',
-    };
-    heroBg.classList.add('hero-bg--' + variant);
-    heroBg.innerHTML = layers[variant];
-    document.documentElement.dataset.bg = variant;
-  }
 })();
 
 
