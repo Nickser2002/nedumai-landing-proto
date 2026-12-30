@@ -1362,43 +1362,60 @@ main {
   background: #edf1ec;
 }
 
-.coach-inner {
+#coach .coach-inner {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
+  column-gap: var(--grid-gutter);
+  row-gap: 32px;
   padding-top: 96px;
   padding-bottom: 96px;
 }
 
 .coach-title {
-  margin-bottom: 48px;
+  margin: 0;
+  grid-column: 1 / span 5;
+  grid-row: 1;
+  align-self: start;
+  text-wrap: balance;
 }
 
-.coach-grid {
-  display: grid;
-  grid-template-columns: minmax(280px, 384px) minmax(0, 1fr) minmax(240px, 288px);
-  gap: 48px;
-  align-items: center;
+#coach .coach-grid {
+  display: contents;
 }
 
-.coach-photo-wrap {
+#coach .coach-photo-wrap {
+  grid-column: 8 / span 5;
+  grid-row: 1 / span 2;
+  align-self: stretch;
   border-radius: 24px;
   overflow: hidden;
-  aspect-ratio: 400 / 600;
   background: #dce3dc;
   box-shadow: var(--shadow-card);
+  min-width: 0;
+  position: relative;
 }
 
 .coach-photo {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center top;
+  object-position: center 35%;
   display: block;
 }
 
-.coach-copy {
+#coach .coach-copy {
+  grid-column: 1 / span 5;
+  grid-row: 2;
+  align-self: start;
   display: flex;
   flex-direction: column;
   gap: 24px;
   min-width: 0;
+  padding-right: 48px;
 }
 
 .coach-lead {
@@ -1417,13 +1434,22 @@ main {
   color: #5d6660;
 }
 
-.coach-phone-stage {
+#coach .coach-phone-stage {
+  grid-column: 6 / span 3;
+  grid-row: 1 / span 2;
+  padding-top: 64px;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
+  align-items: flex-end;
+  position: relative;
+  z-index: 1;
+  min-width: 0;
 }
 
-.phone-mockup--coach {
-  max-width: 288px;
+#coach .coach-phone-stage .phone-mockup--coach {
+  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 
 /* ==========================================================================
@@ -1968,15 +1994,6 @@ main {
     align-items: flex-start;
   }
 
-  .coach-grid {
-    grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
-    gap: 32px;
-  }
-
-  .coach-phone-stage {
-    grid-column: 1 / -1;
-    justify-content: flex-start;
-  }
 }
 
 @media (max-width: 820px) {
@@ -2035,23 +2052,6 @@ main {
   .final-banner__btns {
     width: 100%;
     grid-template-columns: 1fr;
-  }
-
-  .coach-grid {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-
-  .coach-photo-wrap {
-    max-width: 342px;
-  }
-
-  .coach-phone-stage {
-    justify-content: center;
-  }
-
-  .phone-mockup--coach {
-    max-width: 264px;
   }
 
   .reviews-head {
@@ -2221,7 +2221,6 @@ main {
   .hero-grid,
   .fit-content,
   .how-inner,
-  .coach-grid,
   .reviews-head,
   .footer-grid {
     display: grid;
@@ -2348,16 +2347,6 @@ main {
     gap: var(--grid-gutter);
   }
 
-  /* 4. Алексей */
-  .coach-grid { row-gap: 32px; }
-  .coach-photo-wrap { grid-column: 1 / span 4; }
-  .coach-copy { grid-column: 5 / span 5; }
-  .coach-phone-stage { grid-column: 10 / span 3; }
-  .coach-phone-stage .phone-mockup--coach {
-    width: 100%;
-    max-width: none;
-  }
-
   /* 5. Отзывы */
   .reviews-head { row-gap: 0; }
   #reviews .reviews-head .section-title { grid-column: 1 / span 6; }
@@ -2427,12 +2416,6 @@ main {
   .hero-buttons { grid-template-columns: minmax(0, 1fr); }
 
   .steps-grid > .step-item { grid-column: span 6; }
-
-  .coach-photo-wrap { grid-column: 1 / span 4; }
-  .coach-copy { grid-column: 5 / span 8; }
-  .coach-phone-stage {
-    grid-column: 5 / span 3;
-  }
 
   .how-inner .habit-glass-pill { grid-column: 1 / -1; }
   #reviews .reviews-head .section-title { grid-column: 1 / span 10; }
@@ -2604,30 +2587,6 @@ main {
   background: #f6f4ef;
 }
 
-#coach .coach-phone-stage {
-  justify-content: center;
-  align-items: center;
-}
-
-#coach .coach-phone-stage .phone-mockup--coach {
-  width: 100%;
-  max-width: 288px;
-}
-
-@media (max-width: 820px) {
-  #coach .coach-phone-stage .phone-mockup--coach {
-    max-width: 264px;
-  }
-}
-
-@media (min-width: 821px) and (max-width: 960px) {
-  #coach .coach-phone-stage .phone-mockup--coach {
-    max-width: 100%;
-    width: 100%;
-  }
-}
-
-/* Узкий телефон на планшете: время и значки помещаются без островка. */
 @media (min-width: 821px) and (max-width: 1120px) {
   #how .phone-screen,
   #coach .phone-screen {
@@ -2650,6 +2609,131 @@ main {
   }
   .habit-glass-pill__text br {
     display: none;
+  }
+}
+
+/* 4. Алексей: адаптив, вариант с телефоном на левом краю фото */
+#coach .phone-screen {
+  container-type: inline-size;
+}
+
+@media (min-width: 821px) and (max-width: 1279px) {
+  #coach .coach-phone-stage .phone-mockup--coach {
+    width: calc((100cqw - 11 * var(--grid-gutter)) / var(--grid-columns) * 2 + 2 * var(--grid-gutter) + 40px);
+  }
+  #coach .coach-photo {
+    width: 106%;
+    max-width: none;
+    right: auto;
+  }
+}
+
+@media (min-width: 961px) and (max-width: 1439px) {
+  #coach .coach-inner {
+    grid-template-rows: auto 1fr;
+  }
+  #coach .coach-title {
+    grid-column: 1 / span 8;
+  }
+  #coach .coach-copy {
+    grid-row: 2;
+    padding-right: 24px;
+  }
+  #coach .coach-photo-wrap {
+    grid-row: 2;
+    min-height: calc(((100cqw - 11 * var(--grid-gutter)) / var(--grid-columns) * 5 + 4 * var(--grid-gutter)) * 1.12);
+  }
+  #coach .coach-phone-stage {
+    grid-row: 2;
+    padding-top: 32px;
+  }
+}
+
+@media (max-width: 820px) {
+  #coach .coach-inner {
+    grid-template-rows: repeat(4, auto);
+    row-gap: 32px;
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+  #coach .coach-title,
+  #coach .coach-copy,
+  #coach .coach-photo-wrap,
+  #coach .coach-phone-stage {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+  }
+  #coach .coach-title {
+    grid-row: 1;
+    margin: 0;
+    font-size: var(--font-number);
+    line-height: 32px;
+  }
+  #coach .coach-photo-wrap {
+    grid-row: 2;
+    align-self: start;
+    aspect-ratio: 9 / 10;
+  }
+  #coach .coach-copy {
+    grid-row: 3;
+    padding-right: 0;
+  }
+  #coach .coach-phone-stage {
+    grid-row: 4;
+    justify-content: center;
+    padding-top: 0;
+  }
+  #coach .coach-phone-stage .phone-mockup--coach {
+    width: 100%;
+    max-width: none;
+    margin-inline: auto;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 820px) {
+  #coach .coach-title {
+    font-size: var(--font-title);
+    line-height: 68px;
+  }
+  #coach .coach-photo-wrap {
+    grid-column: 3 / span 8;
+    aspect-ratio: 1 / 1.08;
+  }
+  #coach .coach-phone-stage {
+    grid-column: 4 / span 6;
+  }
+}
+
+@media (min-width: 821px) and (max-width: 960px) {
+  #coach .coach-inner {
+    grid-template-rows: repeat(4, auto);
+  }
+  #coach .coach-title {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  #coach .coach-copy {
+    grid-column: 1 / span 8;
+    grid-row: 2;
+    padding-right: 0;
+  }
+  #coach .coach-photo-wrap {
+    grid-column: 1 / span 8;
+    grid-row: 3;
+    aspect-ratio: 9 / 10;
+  }
+  #coach .coach-photo {
+    width: 100%;
+  }
+  #coach .coach-phone-stage {
+    grid-column: 9 / span 4;
+    grid-row: 3;
+    padding-top: 0;
+    align-items: flex-end;
+  }
+  #coach .coach-phone-stage .phone-mockup--coach {
+    width: 100%;
   }
 }
 
