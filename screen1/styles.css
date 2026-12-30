@@ -1099,7 +1099,7 @@ main {
 /* Стеклянная плашка под 4 шагами (рецепт переключателя минут без обводки) */
 .habit-glass-pill {
   margin-top: 40px;
-  padding: 16px 24px;
+  padding: 8px var(--grid-gutter);
   border-radius: 24px;
   display: inline-flex;
   align-items: center;
@@ -2296,7 +2296,7 @@ main {
   }
   .how-inner .habit-glass-pill {
     display: flex;
-    grid-column: 1 / span 5;
+    grid-column: 1 / -1;
     width: 100%;
   }
   .habit-glass-pill__text { width: 100%; }
@@ -2308,12 +2308,12 @@ main {
   .steps-grid > .step-item { grid-column: span 3; }
 
   #how .how-inner .cta-banner {
-    grid-column: 3 / span 8;
+    grid-column: 1 / -1;
     width: 100%;
     margin-left: 0;
     margin-right: 0;
     display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
     column-gap: var(--grid-gutter);
     row-gap: 24px;
     padding-left: 0;
@@ -2323,7 +2323,7 @@ main {
   #how .cta-banner__copy,
   #how .cta-banner__btns,
   #how .cta-banner__note {
-    grid-column: 2 / span 6;
+    grid-column: 4 / span 6;
     width: 100%;
     max-width: none;
   }
@@ -2419,7 +2419,7 @@ main {
     grid-column: 5 / span 3;
   }
 
-  .how-inner .habit-glass-pill { grid-column: 1 / span 6; }
+  .how-inner .habit-glass-pill { grid-column: 1 / -1; }
   #reviews .reviews-head .section-title { grid-column: 1 / span 10; }
 }
 
@@ -2442,7 +2442,7 @@ main {
   #how .cta-banner__note {
     grid-column: 1 / -1;
     justify-self: center;
-    width: calc(100% - 2 * (100% - 7 * var(--grid-gutter)) / 8);
+    max-width: calc((100% - (var(--grid-columns) - 1) * var(--grid-gutter)) / var(--grid-columns) * 6 + 7 * var(--grid-gutter));
     text-wrap: balance;
   }
 
@@ -2625,4 +2625,15 @@ main {
   .phone-status__signal,
   .phone-status__wifi { width: 12px; }
   .phone-status__battery { width: 16px; }
+}
+
+/* Плашка ритма: на десктопе весь текст в одну строку */
+@media (min-width: 1121px) {
+  .how-inner .habit-glass-pill__text {
+    display: block;
+    white-space: nowrap;
+  }
+  .habit-glass-pill__text br {
+    display: none;
+  }
 }
