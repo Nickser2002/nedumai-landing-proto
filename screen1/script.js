@@ -51,34 +51,6 @@
     }
   }
 
-  // Карточки 01–05: выбор и лёгкий 3D-наклон (как в proto f7d01e7)
-  document.querySelectorAll('.fit-card[role="button"]').forEach((card) => {
-    const toggleCard = () => {
-      const selected = card.classList.toggle('is-selected');
-      card.setAttribute('aria-pressed', String(selected));
-    };
-    card.addEventListener('click', toggleCard);
-    card.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        toggleCard();
-      }
-    });
-    if (!prefersReducedMotion) {
-      card.addEventListener('mousemove', (event) => {
-        if (window.innerWidth <= 820) return;
-        const rect = card.getBoundingClientRect();
-        const nx = (event.clientX - rect.left) / rect.width - 0.5;
-        const ny = (event.clientY - rect.top) / rect.height - 0.5;
-        card.style.setProperty('--ry', `${(nx * 2.4).toFixed(2)}deg`);
-        card.style.setProperty('--rx', `${(-ny * 2.4).toFixed(2)}deg`);
-      });
-      card.addEventListener('mouseleave', () => {
-        card.style.removeProperty('--rx');
-        card.style.removeProperty('--ry');
-      });
-    }
-  });
 
 })();
 
@@ -282,4 +254,37 @@
   for (let i = 0; i < 12; i++) inner.appendChild(document.createElement('span'));
   overlay.appendChild(inner);
   document.body.appendChild(overlay);
+})();
+
+// Монах на мобильном первом экране: высота зависит от оставшегося места до второй кнопки.
+(() => {
+  const monk = document.querySelector('#top .hero-monk');
+  const buttons = document.querySelectorAll('#top .hero-buttons .hero-cta');
+  const copy = document.querySelector('#top .hero-copy');
+  if (!monk || !buttons.length || !copy) return;
+  const last = buttons[buttons.length - 1];
+  const mobile = window.matchMedia('(max-width: 820px)');
+  let frame = 0;
+
+  const update = () => {
+    frame = 0;
+    if (!mobile.matches) {
+      monk.style.removeProperty('--mobile-monk-height');
+      return;
+    }
+    const m = monk.getBoundingClientRect();
+    const b = last.getBoundingClientRect();
+    const rest = b.bottom + window.scrollY - m.height;
+    const height = Math.min(360, Math.max(120, Math.floor(window.innerHeight - rest - 16)));
+    monk.style.setProperty('--mobile-monk-height', height + 'px');
+  };
+  const schedule = () => {
+    if (!frame) frame = window.requestAnimationFrame(update);
+  };
+
+  update();
+  window.addEventListener('resize', schedule);
+  if (mobile.addEventListener) mobile.addEventListener('change', schedule);
+  if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(copy);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
 })();
