@@ -2940,53 +2940,68 @@ main {
 }
 
 /* ==========================================================================
-   Блок 3 «Как проходит»: одинаковые описания в 2 строки, воздух, плашка, подложки
+   Блок 3 «Как проходит»: равные колонки, воздух, плашка, подложки
    ========================================================================== */
-/* Подложки под телефонами: заметный тон шалфея, без обводки.
-   Скругление концентрическое: радиус телефона 40 px + поле подложки. */
-.step-stage {
+#how .step-stage {
   background: #d9e3d8;
   border: 0;
   outline: 0;
   padding: 24px;
   border-radius: 64px;
 }
-.step-desc { min-height: 40px; }
+#how .step-desc { min-height: 60px; }
 
-/* Плашка ритма: больше воздуха внутри, текст по центру */
-.habit-glass-pill {
+#how .habit-glass-pill {
   padding: 32px 48px;
   justify-content: center;
   border: 0;
 }
-.habit-glass-pill__text {
+#how .habit-glass-pill__text {
   text-align: center;
   width: 100%;
 }
 
-/* Десктоп от 1121: между колонками шагов 32 px вместо 24 px.
-   На 1440 колонки 276 / 284 / 372 / 316 px: третье описание помещается в 2 строки,
-   четвёртое само переносится на 2 строки, заголовки остаются в одну строку. */
-@media (min-width: 1400px) {
-  .steps-grid {
-    grid-template-columns: 276fr 284fr 372fr 316fr;
-    column-gap: 32px;
-    row-gap: 32px;
+@media (min-width: 1121px) {
+  #how .steps-grid {
+    grid-template-rows: none;
+    row-gap: 0;
   }
-  .steps-grid > .step-item { grid-column: auto; }
-  .step-stage { padding: 16px; border-radius: 56px; }
-  .step-item:first-child .step-desc { max-width: 264px; }
+  #how .steps-grid > .step-item {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    row-gap: 0;
+    align-items: stretch;
+  }
+  #how .step-copy {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    row-gap: 8px;
+    margin-top: 24px;
+  }
+  #how .step-title,
+  #how .step-desc {
+    width: 100%;
+    max-width: none;
+  }
 }
 
-/* От 1121 до 1399 колонки равные, как раньше, но с промежутком 32 px */
-@media (min-width: 1121px) and (max-width: 1399px) {
-  .steps-grid { column-gap: 32px; }
+@media (min-width: 1121px) {
+  #how .steps-grid {
+    grid-template-columns: repeat(4, 1fr);
+    column-gap: 32px;
+  }
+  #how .steps-grid > .step-item { grid-column: auto; }
+  #how .step-item { container-type: inline-size; }
+  #how .step-stage {
+    --step-inset: max(24px, calc((100cqw - 240px) / 2));
+    padding: var(--step-inset);
+    border-radius: calc(40px + var(--step-inset));
+  }
 }
 
 @media (max-width: 820px) {
-  .steps-grid { gap: 32px; }
-  /* описания в 1, 2 и 3 строки: одинаковая высота блока описания держит ритм */
-  .step-desc { min-height: 60px; }
-  .step-stage { padding: 24px; border-radius: 64px; }
-  .habit-glass-pill { padding: 32px 24px; }
+  #how .steps-grid { gap: 32px; }
+  #how .habit-glass-pill { padding: 32px 24px; }
 }
