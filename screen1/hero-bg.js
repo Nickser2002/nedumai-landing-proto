@@ -7,8 +7,11 @@
    CSS-фолбэк без WebGL.
    ========================================================================== */
 (() => {
-  const container = document.getElementById('hero-bg');
-  if (!container) return;
+  // Один модуль на все подложки с «Кругами на воде»: первый экран и общая
+  // подложка финального баннера с подвалом. Каждый контейнер живёт сам по себе.
+  const instances = {};
+  function initWaterCircles(container, options) {
+  const opts = options || {};
 
   const STATIC_TIME = 4.2;
   const MAX_DPR = 2;
@@ -21,6 +24,7 @@
     uniform float u_time;
     uniform vec2 u_center;
     uniform vec4 u_text;   // зона текста: x0, y0, x1, y1 в долях холста, y сверху
+    uniform vec4 u_text2;  // вторая зона текста (подвал), по умолчанию вне холста
     uniform vec2 u_fade;   // мягкость перехода по x и y
     uniform float u_textMin; // остаточная амплитуда колец под текстом
 
@@ -75,7 +79,9 @@
       vec2 q = vec2(uv.x, 1.0 - uv.y);
       float inX = smoothstep(u_text.x - u_fade.x, u_text.x + u_fade.x, q.x) * (1.0 - smoothstep(u_text.z - u_fade.x, u_text.z + u_fade.x, q.x));
       float inY = smoothstep(u_text.y - u_fade.y, u_text.y + u_fade.y, q.y) * (1.0 - smoothstep(u_text.w - u_fade.y, u_text.w + u_fade.y, q.y));
-      float amp = mix(1.0, u_textMin, inX * inY);
+      float inX2 = smoothstep(u_text2.x - u_fade.x, u_text2.x + u_fade.x, q.x) * (1.0 - smoothstep(u_text2.z - u_fade.x, u_text2.z + u_fade.x, q.x));
+      float inY2 = smoothstep(u_text2.y - u_fade.y, u_text2.y + u_fade.y, q.y) * (1.0 - smoothstep(u_text2.w - u_fade.y, u_text2.w + u_fade.y, q.y));
+      float amp = mix(1.0, u_textMin, max(inX * inY, inX2 * inY2));
       height *= amp;
       grad *= amp;
 
@@ -109,13 +115,13 @@
   const state = {
     webgl: Boolean(gl), reducedMotion: false, visible: true, hidden: document.hidden,
     rafId: 0, startTime: performance.now(), elapsed: 0, manualTime: null,
-    center: [0.73, 0.5], text: [-2, -2, -1, -1], fade: [0.08, 0.06], textMin: 1,
+    center: [0.73, 0.5], text: [-2, -2, -1, -1], text2: [-2, -2, -1, -1], fade: [0.08, 0.06], textMin: 1,
   };
 
   if (!gl) {
     container.classList.add('hero-bg--fallback');
-    document.documentElement.dataset.heroBg = 'fallback';
-    window.__heroBg = { status: () => ({ webgl: false, fallback: true }) };
+    if ((opts.name || container.id) === 'hero') document.documentElement.dataset.heroBg = 'fallback';
+    instances[opts.name || container.id] = { status: () => ({ webgl: false, fallback: true }) };
     return;
   }
 
@@ -136,8 +142,8 @@
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link');
   } catch (_e) {
     container.classList.add('hero-bg--fallback');
-    document.documentElement.dataset.heroBg = 'fallback';
-    window.__heroBg = { status: () => ({ webgl: false, fallback: true }) };
+    if ((opts.name || container.id) === 'hero') document.documentElement.dataset.heroBg = 'fallback';
+    instances[opts.name || container.id] = { status: () => ({ webgl: false, fallback: true }) };
     return;
   }
 
@@ -147,12 +153,37 @@
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const aPos = gl.getAttribLocation(prog, 'a_pos');
   const U = {};
-  ['u_res', 'u_time', 'u_center', 'u_text', 'u_fade', 'u_textMin'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+  ['u_res', 'u_time', 'u_center', 'u_text', 'u_text2', 'u_fade', 'u_textMin'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
 
   const motionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
   state.reducedMotion = motionMql.matches;
 
+  function updateClosingGeometry() {
+    const box = container.getBoundingClientRect();
+    const W = Math.max(1, box.width);
+    const H = Math.max(1, box.height);
+    state.center = [0.5, 0.5];
+    const zones = [];
+    ['.footer-brand .brand, .footer-desc, .footer-copy', '.footer-col'].forEach((sel) => {
+      const els = sel.split(',').map((q) => document.querySelector('#footer ' + q.trim())).filter(Boolean);
+      if (!els.length) return;
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      els.forEach((e) => {
+        const b = e.getBoundingClientRect();
+        x0 = Math.min(x0, b.left); y0 = Math.min(y0, b.top);
+        x1 = Math.max(x1, b.right); y1 = Math.max(y1, b.bottom);
+      });
+      const padX = 24, padY = 16;
+      zones.push([(x0 - padX - box.left) / W, (y0 - padY - box.top) / H, (x1 + padX - box.left) / W, (y1 + padY - box.top) / H]);
+    });
+    state.text = zones[0] || [-2, -2, -1, -1];
+    state.text2 = zones[1] || [-2, -2, -1, -1];
+    state.fade = [0.06, 0.05];
+    state.textMin = 0.18;
+  }
+
   function updateGeometry() {
+    if (opts.mode === 'closing') { updateClosingGeometry(); return; }
     const box = container.getBoundingClientRect();
     const W = Math.max(1, box.width);
     const H = Math.max(1, box.height);
@@ -220,6 +251,7 @@
     gl.uniform1f(U.u_time, t);
     gl.uniform2f(U.u_center, state.center[0], state.center[1]);
     gl.uniform4f(U.u_text, state.text[0], state.text[1], state.text[2], state.text[3]);
+    gl.uniform4f(U.u_text2, state.text2[0], state.text2[1], state.text2[2], state.text2[3]);
     gl.uniform2f(U.u_fade, state.fade[0], state.fade[1]);
     gl.uniform1f(U.u_textMin, state.textMin);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -252,7 +284,7 @@
     if (!state.hidden) state.startTime = performance.now() - state.elapsed * 1000;
     syncLoop();
   });
-  const hero = container.closest('.hero') || container;
+  const hero = opts.observe || container.closest('.hero') || container;
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((entries) => {
       state.visible = entries.some((e) => e.isIntersecting);
@@ -279,14 +311,15 @@
 
   resize();
   syncLoop();
-  document.documentElement.dataset.heroBg = 'webgl';
+  if ((opts.name || container.id) === 'hero') document.documentElement.dataset.heroBg = 'webgl';
 
-  window.__heroBg = {
+  instances[opts.name || container.id] = {
     setTime: (s) => {
       if (typeof s === 'number' && Number.isFinite(s)) { state.manualTime = s; stopLoop(); renderOnce(s); }
       else { state.manualTime = null; state.startTime = performance.now() - state.elapsed * 1000; syncLoop(); }
     },
     refresh: () => { resize(); renderOnce(currentTime()); },
+    canvas,
     status: () => ({
       webgl: true, fallback: false, reducedMotion: state.reducedMotion, running: Boolean(state.rafId),
       visible: state.visible, hidden: state.hidden, elapsed: state.elapsed,
@@ -294,4 +327,17 @@
       canvas: [canvas.width, canvas.height], center: state.center, text: state.text, textMin: state.textMin,
     }),
   };
+}
+
+  // Подложка финального баннера и подвала: центр кругов посередине подложки,
+  // кольца мягко гаснут в двух зонах текста подвала, чтобы контраст был не ниже 4,5:1.
+  function boot() {
+    const heroBg = document.getElementById('hero-bg');
+    if (heroBg) initWaterCircles(heroBg, { name: 'hero' });
+    const closingBg = document.getElementById('closing-bg');
+    if (closingBg) initWaterCircles(closingBg, { name: 'closing', mode: 'closing', observe: closingBg.parentElement });
+  }
+  window.__waterCircles = instances;
+  window.__heroBg = { status: () => instances.hero && instances.hero.status(), setTime: (t) => instances.hero && instances.hero.setTime && instances.hero.setTime(t), refresh: () => instances.hero && instances.hero.refresh && instances.hero.refresh() };
+  boot();
 })();

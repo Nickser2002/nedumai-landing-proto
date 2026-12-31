@@ -3030,3 +3030,53 @@ main {
   .habit-br-mobile { display: inline; }
 }
 
+
+
+#footer .footer-grid { position: relative; }
+.footer-scene { position: absolute; pointer-events: none; z-index: 1; }
+#footer .footer-col { position: relative; z-index: 2; }
+.footer-scene picture, .footer-scene__img { display: block; position: relative; }
+.footer-scene__img { width: 100%; height: auto; }
+.footer-scene svg { position: absolute; left: 0; top: 0; height: 100%; overflow: visible; }
+.footer-path__line { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.footer-scene.is-armed .footer-path__line { stroke-dashoffset: 1; }
+.footer-scene.is-armed.is-drawn .footer-path__line { stroke-dashoffset: 0; transition: stroke-dashoffset 1.3s ease-out; }
+.footer-scene.is-armed.is-drawn .footer-path__line--mid { transition-delay: 0.75s; transition-duration: 1.2s; }
+.footer-scene.is-armed.is-drawn .footer-path__line--far { transition-delay: 1.45s; transition-duration: 1.15s; }
+@media (prefers-reduced-motion: reduce) {
+  .footer-scene.is-armed .footer-path__line { stroke-dashoffset: 0; transition: none; }
+}
+@media (min-width: 821px) {
+  #footer .footer-inner { padding-bottom: 64px; }
+  .footer-scene {
+    --scene-w: 189px;
+    --scene-h: 200px;
+    width: var(--scene-w);
+    height: var(--scene-h);
+    top: -8px;
+    left: calc((13 * (100% + 24px) / 12 - 24px) / 2 - 0.4295 * var(--scene-w));
+  }
+  .footer-scene svg.footer-path--desktop {
+    width: calc(var(--scene-w) * 465 / 189);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 150px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 150px), transparent 100%);
+  }
+}
+@media (min-width: 821px) and (max-width: 1279px) {
+  .footer-scene { --scene-w: 160px; --scene-h: 169px; top: 0; }
+}
+.footer-path--mobile { display: none; }
+@media (max-width: 820px) {
+  .footer-path--desktop { display: none; }
+  .footer-path--mobile { display: block; }
+  /* 390: монах только в самом низу, под строкой © */
+  #footer .footer-grid { display: flex; flex-direction: column; }
+  .footer-scene { position: relative; right: auto; order: 2; width: 120px; height: 127px; top: auto; margin: 24px auto 0; }
+  .footer-scene svg.footer-path--mobile { width: 150px; }
+}
+
+/* Общая подложка финального баннера и подвала: те же «Круги на воде», что на первом экране */
+.closing-surface { position: relative; isolation: isolate; background: #f6f4ef; }
+.closing-surface > .closing-bg { position: absolute; inset: 0; z-index: -1; }
+.closing-surface .final-section, .closing-surface .site-footer { background: transparent; }
+#footer .brand, #footer .footer-desc, #footer .footer-copy, #footer .footer-col { position: relative; z-index: 2; }
