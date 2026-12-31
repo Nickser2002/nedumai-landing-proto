@@ -23,6 +23,11 @@
     uniform vec2 u_res;
     uniform float u_time;
     uniform vec2 u_center;
+    uniform float u_n;          // число центров: 1 на первом экране, 3 на подложке финала
+    uniform vec2 u_c1;
+    uniform vec2 u_c2;
+    uniform vec4 u_s1;          // масштаб, прозрачность, фаза, скорость
+    uniform vec4 u_s2;
     uniform vec4 u_text;   // зона текста: x0, y0, x1, y1 в долях холста, y сверху
     uniform vec4 u_text2;  // вторая зона текста (подвал), по умолчанию вне холста
     uniform vec2 u_fade;   // мягкость перехода по x и y
@@ -43,14 +48,10 @@
       return clamp(col + d / 255.0, 0.0, 1.0);
     }
 
-    void main() {
-      vec2 uv = gl_FragCoord.xy / u_res;
-      float aspect = u_res.x / u_res.y;
-      vec2 p = (uv - u_center) * vec2(aspect, 1.0);
-      float r = length(p);
-      vec2 dir = p / max(r, 0.0005);
-
-      float t = u_time;
+    void wave(vec2 uv, vec2 center, float aspect, float t, float scale, out float height, out vec2 grad, out float r, out vec2 dir) {
+      vec2 p = (uv - center) * vec2(aspect, 1.0) / max(scale, 0.05);
+      r = length(p);
+      dir = p / max(r, 0.0005);
       float k1 = 31.0;
       float w1 = 1.9;
       float env1 = exp(-r * 1.55) * smoothstep(0.0, 0.07, r);
@@ -72,8 +73,33 @@
       float h3 = cos(dPulse * 24.0) * pulseEnv * 0.72;
       float dh3 = (-sin(dPulse * 24.0) * 24.0 - cos(dPulse * 24.0) * dPulse * 110.0) * pulseEnv * 0.72;
 
-      float height = h1 + h2 + h3;
-      vec2 grad = dir * (dh1 + dh2 + dh3) * 0.036;
+      height = h1 + h2 + h3;
+      grad = dir * (dh1 + dh2 + dh3) * 0.036;
+    }
+
+    void main() {
+      vec2 uv = gl_FragCoord.xy / u_res;
+      float aspect = u_res.x / u_res.y;
+      float height;
+      vec2 grad;
+      float r;
+      vec2 dir;
+      wave(uv, u_center, aspect, u_time, 1.0, height, grad, r, dir);
+      float halo = exp(-r * r * 1.9);
+      if (u_n > 1.5) {
+        float hB; vec2 gB; float rB; vec2 dB;
+        wave(uv, u_c1, aspect, u_time * u_s1.w + u_s1.z, u_s1.x, hB, gB, rB, dB);
+        height += hB * u_s1.y;
+        grad += gB * u_s1.y;
+        halo = max(halo, exp(-rB * rB * 1.9) * u_s1.y);
+      }
+      if (u_n > 2.5) {
+        float hC; vec2 gC; float rC; vec2 dC;
+        wave(uv, u_c2, aspect, u_time * u_s2.w + u_s2.z, u_s2.x, hC, gC, rC, dC);
+        height += hC * u_s2.y;
+        grad += gC * u_s2.y;
+        halo = max(halo, exp(-rC * rC * 1.9) * u_s2.y);
+      }
 
       // Затухание колец под текстовым блоком: мягкий прямоугольник с плавным краем
       vec2 q = vec2(uv.x, 1.0 - uv.y);
@@ -88,7 +114,6 @@
       vec2 lightDir = normalize(vec2(-0.62, 0.78));
       float shade = clamp(dot(grad, lightDir), -1.0, 1.0);
 
-      float halo = exp(-r * r * 1.9);
       vec3 col = mix(C_BG, C_SOFT, halo * 0.50);
 
       col = mix(col, C_SAGE, smoothstep(0.0, 0.78, -shade) * 0.58);
@@ -153,7 +178,7 @@
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const aPos = gl.getAttribLocation(prog, 'a_pos');
   const U = {};
-  ['u_res', 'u_time', 'u_center', 'u_text', 'u_text2', 'u_fade', 'u_textMin'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+  ['u_res', 'u_time', 'u_center', 'u_text', 'u_text2', 'u_fade', 'u_textMin', 'u_n', 'u_c1', 'u_c2', 'u_s1', 'u_s2'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
 
   const motionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
   state.reducedMotion = motionMql.matches;
@@ -254,6 +279,14 @@
     gl.uniform4f(U.u_text2, state.text2[0], state.text2[1], state.text2[2], state.text2[3]);
     gl.uniform2f(U.u_fade, state.fade[0], state.fade[1]);
     gl.uniform1f(U.u_textMin, state.textMin);
+    const extra = opts.centers || [];
+    gl.uniform1f(U.u_n, 1 + extra.length);
+    const e1 = extra[0] || { x: 0, y: 0, scale: 1, opacity: 0, phase: 0, speed: 1 };
+    const e2 = extra[1] || { x: 0, y: 0, scale: 1, opacity: 0, phase: 0, speed: 1 };
+    gl.uniform2f(U.u_c1, e1.x, e1.y);
+    gl.uniform2f(U.u_c2, e2.x, e2.y);
+    gl.uniform4f(U.u_s1, e1.scale, e1.opacity, e1.phase, e1.speed);
+    gl.uniform4f(U.u_s2, e2.scale, e2.opacity, e2.phase, e2.speed);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (!container.classList.contains('is-ready')) container.classList.add('is-ready');
   }
@@ -335,7 +368,13 @@
     const heroBg = document.getElementById('hero-bg');
     if (heroBg) initWaterCircles(heroBg, { name: 'hero' });
     const closingBg = document.getElementById('closing-bg');
-    if (closingBg) initWaterCircles(closingBg, { name: 'closing', mode: 'closing', observe: closingBg.parentElement });
+    if (closingBg) initWaterCircles(closingBg, {
+      name: 'closing', mode: 'closing', observe: closingBg.parentElement,
+      centers: [
+        { x: 0.64, y: 0.22, scale: 0.62, opacity: 0.8, phase: 2.4, speed: 0.72 },
+        { x: 0.88, y: 0.70, scale: 1.25, opacity: 0.62, phase: 5.1, speed: 1.28 },
+      ],
+    });
   }
   window.__waterCircles = instances;
   window.__heroBg = { status: () => instances.hero && instances.hero.status(), setTime: (t) => instances.hero && instances.hero.setTime && instances.hero.setTime(t), refresh: () => instances.hero && instances.hero.refresh && instances.hero.refresh() };
