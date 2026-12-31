@@ -3289,12 +3289,13 @@ main {
   }
 
   #faq .faq-trigger {
+    height: 72px;
     min-height: 72px;
-    align-items: flex-start;
+    align-items: center;
   }
 
   #faq .faq-question {
-    align-self: flex-start;
+    align-self: center;
     text-align: left;
   }
 
