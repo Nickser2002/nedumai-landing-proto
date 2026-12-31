@@ -3080,3 +3080,260 @@ main {
 .closing-surface > .closing-bg { position: absolute; inset: 0; z-index: -1; }
 .closing-surface .final-section, .closing-surface .site-footer { background: transparent; }
 #footer .brand, #footer .footer-desc, #footer .footer-copy, #footer .footer-col { position: relative; z-index: 2; }
+
+/* ==========================================================================
+   ПРАВКИ 390 + КНОПКИ ШАПКИ И ПЕРВОГО ЭКРАНА (2026-12-31)
+   ========================================================================== */
+
+/* Шапка: кнопка «Открыть в MAX» с иконкой MAX, группа по центру */
+.header-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.header-cta__icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+.header-cta__icon .logo-mono {
+  display: block;
+  width: 20px;
+  height: 20px;
+  color: inherit;
+}
+
+/* Пункт 1 + доп. правка: кнопки первого экрана без круглых подложек, как на баннерах */
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px 24px;
+}
+
+.hero-cta__logo {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.hero-cta__logo .logo-mono {
+  display: block;
+  width: 20px;
+  height: 20px;
+  color: inherit;
+}
+
+/* Пункт 6: подложки под номерами карточек — ровные круги */
+.fit-card__badge {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+@media (max-width: 820px) {
+  /* Пункт 2: порядок на первом экране — монах сверху, за ним круги на воде */
+  .hero {
+    height: auto;
+    min-height: 0;
+    padding: 16px 0 32px;
+  }
+
+  .hero-grid {
+    height: auto;
+  }
+
+  .hero-visual {
+    order: -1;
+    justify-content: center;
+  }
+
+  .hero-bg {
+    background:
+      radial-gradient(90% 36% at 50% 18%, rgba(228, 235, 228, 0.85) 0%, rgba(246, 244, 239, 0) 72%),
+      var(--color-bg);
+  }
+
+  /* Пункт 3: абзацы первого экрана мельче (14px из шкалы) */
+  .hero-lead {
+    font-size: var(--font-small);
+    line-height: 20px;
+  }
+
+  /* Пункт 4: кнопки первого экрана на 390 как кнопки, центр группы = центр кнопки */
+  .hero-cta {
+    width: 100%;
+    min-height: 56px;
+    padding: 8px 24px;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  /* Пункт 5: плашка 12 000+ до правого края сетки, иконка крупнее, отступы больше */
+  .hero .proof-pill-glass {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    min-height: 72px;
+    padding: 16px 24px;
+    gap: 16px;
+    border-radius: 24px;
+  }
+
+  .hero .proof-pill-glass__icon {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+  }
+
+  .hero .proof-pill-glass__icon img {
+    width: 24px;
+    height: 24px;
+  }
+
+  .hero .proof-pill-glass__texts {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    white-space: normal;
+  }
+
+  /* Пункт 6: нумерованные карточки одной ширины с зазором 6 px */
+  .fit-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .fit-card {
+    width: 100%;
+  }
+
+  /* Пункт 7: абзацы «Тишине можно научиться» мельче, как на первом экране (14px) */
+  #how .section-lead {
+    font-size: var(--font-small);
+    line-height: 20px;
+  }
+
+  /* Пункт 8: заголовок «Живая поддержка на твои вопросы» того же размера, что все остальные (32px) */
+  #coach .coach-title {
+    font-size: 32px;
+    line-height: 40px;
+  }
+
+  /* Пункт 9: подпись к фото Алексея без рваного переноса («путешественник» во 2-й строке) */
+  #coach .coach-lead {
+    font-size: var(--font-body);
+    line-height: 24px;
+  }
+
+  #coach .coach-body {
+    font-size: var(--font-small);
+    line-height: 20px;
+  }
+
+  /* Пункт 10: скрин телефона в блоке Алексея с той же подложкой и размером, что в этапах */
+  #coach .coach-phone-stage {
+    background: #d9e3d8;
+    border: 0;
+    outline: 0;
+    border-radius: 64px;
+    padding: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #coach .coach-phone-stage .phone-mockup--coach {
+    width: 100%;
+    max-width: 248px;
+    margin-inline: auto;
+  }
+
+  /* Пункт 11: отзывы — заголовок в 2 строки, справа рабочие стрелки */
+  #reviews .reviews-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  #reviews #reviews-title {
+    max-width: 200px;
+    margin: 0;
+  }
+
+  #reviews .slider-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Пункт 12: частые вопросы — карточки одной ширины, зазор 6 px, ровное число строк */
+  #faq .faq-list {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+    max-width: none;
+  }
+
+  #faq .faq-item {
+    width: 100%;
+  }
+
+  #faq .faq-trigger {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  #faq .faq-question {
+    font-size: var(--font-small);
+    line-height: 20px;
+  }
+
+  #faq .faq-answer {
+    padding: 0 16px;
+    font-size: var(--font-small);
+    line-height: 20px;
+  }
+
+  #faq .faq-answer p {
+    font-size: var(--font-small);
+    line-height: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero .proof-pill-glass {
+    padding: 16px 24px;
+    gap: 16px;
+    border-radius: 24px;
+  }
+}
